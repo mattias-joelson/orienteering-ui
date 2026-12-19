@@ -1,9 +1,13 @@
 {
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "lib": [
+      "dom"
+    ]
   },
   "include": [
-    "src"
+    "src",
+    "node_modules/@types/node/web-globals/fetch.d.ts"
   ]
 }
