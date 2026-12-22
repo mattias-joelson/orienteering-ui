@@ -3,7 +3,8 @@
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "lib": [
-      "dom"
+      "dom",
+      "esnext.temporal"
     ]
   },
   "include": [

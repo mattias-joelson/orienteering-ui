@@ -1,12 +1,221 @@
+/* ==========================================================================
+   Global & Shared Table Styles
+   ========================================================================== */
 table, th, td {
-    border: 1px solid;
-    border-collapse: collapse;
+    border-color: black;
+    border-style: solid;
 }
 
 th, td {
-    padding: 8px;
+    padding: 2px;
 }
 
 th {
     background: aliceblue;
+}
+
+/* ==========================================================================
+   Top Event Table
+   ========================================================================== */
+.events-container table,
+.events-container th,
+.events-container td {
+    border-width: 1px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+/* ==========================================================================
+   Scroll Container & Result Table Setup
+   ========================================================================== */
+.table-container {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 80vh;
+    overflow: auto;
+    border: 1px solid black !important; /* Permanent outer frame */
+    box-sizing: border-box;
+}
+
+.result_table {
+    --pos-w: 40px;
+    --name-w: 210px;
+    --start-w: 80px;
+    --total-w: 80px;
+
+    border: none;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.result_table th,
+.result_table td {
+    border-width: 0 1px 1px 0;
+}
+
+/* Adjust sticky offset automatically when Start Time column is hidden */
+.result_table.no-start-time {
+    --start-w: 0px;
+}
+
+
+/* ==========================================================================
+   Row Pairs (Remove inner horizontal borders & tighten vertical spacing)
+   ========================================================================== */
+.result_table thead tr:first-child th:not([rowspan]),
+.result_table .leg-row td:not([rowspan]) {
+    border-bottom: none;
+    padding-bottom: 1px;
+}
+
+.result_table thead tr:last-child th,
+.result_table .total-row td {
+    border-top: none;
+    padding-top: 1px;
+}
+
+/* ==========================================================================
+   Sticky Header & Sticky Left Columns
+   ========================================================================== */
+.result_table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.result_table .pos-cell,
+.result_table .name-club-col,
+.result_table .start-time-cell,
+.result_table .total-time-cell {
+    position: sticky;
+    z-index: 1;
+    box-sizing: border-box;
+}
+
+/* Solid background prevents scrolling columns from showing underneath */
+.result_table td:is(.pos-cell, .name-club-col, .start-time-cell, .total-time-cell) {
+    background-color: white;
+}
+
+/* Top-left corner cells sit above both scrolling headers and columns */
+.result_table thead th:is(.pos-cell, .name-club-col, .start-time-cell, .total-time-cell) {
+    z-index: 3;
+}
+
+.result_table .pos-cell {
+    left: 0;
+    width: var(--pos-w);
+    min-width: var(--pos-w);
+}
+
+.result_table .name-club-col {
+    left: var(--pos-w);
+    width: var(--name-w);
+    min-width: var(--name-w);
+    white-space: nowrap;
+}
+
+.result_table .start-time-cell {
+    left: calc(var(--pos-w) + var(--name-w));
+    width: var(--start-w);
+    min-width: var(--start-w);
+}
+
+.result_table .total-time-cell {
+    left: calc(var(--pos-w) + var(--name-w) + var(--start-w));
+    width: var(--total-w);
+    min-width: var(--total-w);
+}
+
+/* ==========================================================================
+   Column Alignment & Number Formatting
+   ========================================================================== */
+.result_table td:is(.pos-cell, .start-time-cell, .total-time-cell) {
+    text-align: center;
+    vertical-align: top;
+}
+
+.result_table :is(.pos-cell, .total-time-cell) span {
+    display: inline-block;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.result_table .pos-cell span {
+    min-width: 1.8em;
+}
+
+.result_table .total-time-cell span {
+    min-width: 3.6em;
+}
+
+/* ==========================================================================
+   Leg Columns & Status Styling
+   ========================================================================== */
+.result_table .duration-cell {
+    border-right: none;
+    width: 3.5em;
+    min-width: 3.5em;
+}
+
+.result_table .position-cell {
+    width: 1.5em;
+    min-width: 1.5em;
+}
+
+.leg, .mistakeLeg, .total {
+    text-align: right;
+}
+
+.leg {
+    background-color: #EEEEEE;
+}
+
+.mistakeLeg {
+    background-color: #FFE0E0;
+}
+
+.estimatedLeg, .estimatedTotal {
+    font-style: italic;
+}
+
+/* ==========================================================================
+   Row Pair Hover Highlight
+   ========================================================================== */
+/* Highlight both rows when hovering either .leg-row or .total-row */
+.result_table tbody tr.leg-row:hover td,
+.result_table tbody tr.leg-row:hover + tr.total-row td,
+.result_table tbody tr.leg-row:has(+ tr.total-row:hover) td,
+.result_table tbody tr.total-row:hover td {
+    background-color: #E6F2FF; /* Soft blue tint on white/total cells */
+}
+
+/* Keep leg and mistake cells distinguishable on hover */
+.result_table tbody tr.leg-row:hover td.leg,
+.result_table tbody tr.leg-row:has(+ tr.total-row:hover) td.leg {
+    background-color: #DCE6F2;
+}
+
+.result_table tbody tr.leg-row:hover td.mistakeLeg,
+.result_table tbody tr.leg-row:has(+ tr.total-row:hover) td.mistakeLeg {
+    background-color: #F2CED6;
+}
+
+/* ==========================================================================
+   Sortable columns
+   ========================================================================== */
+/* Clickable sort headers */
+.result_table .sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.result_table .sortable:hover {
+    text-decoration: underline;
+}
+
+/* Highlight the currently active sort column/label */
+.result_table .sortable.sorted {
+    text-decoration: underline;
+    color: #0056b3;
 }
