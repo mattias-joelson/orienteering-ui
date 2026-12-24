@@ -25,6 +25,7 @@ const STATUS_ORDER: Record<string, number> = {
 const EventClassResults = () => {
     const [eventClassResultResponse, setEventClassResultResponse] = useState<EventClassResultResponse | null>(null);
     const [sortConfig, setSortConfig] = useState<SortKey>({type: 'pos'});
+    const [filterText, setFilterText] = useState<string>('');
 
     useEffect(() => {
         async function fetchEventClassResult() {
@@ -59,7 +60,21 @@ const EventClassResults = () => {
 
     const sortedParticipantResults = useMemo(() => {
         const results = eventClassResultResponse?.participantResults ?? [];
-        return [...results].sort((a, b) => {
+
+        const terms = filterText
+            .split(',')
+            .map((term) => term.trim().toLowerCase())
+            .filter((term) => term !== '');
+
+        const filteredResults = terms.length === 0
+            ? results
+            : results.filter((participant) => {
+                const name = participant.name?.toLowerCase() ?? '';
+                const club = participant.club?.toLowerCase() ?? '';
+                return terms.some((term) => name.includes(term) || club.includes(term));
+            });
+
+        return [...filteredResults].sort((a, b) => {
             switch (sortConfig.type) {
                 case 'pos':
                     return compareByPos(a, b);
@@ -120,7 +135,7 @@ const EventClassResults = () => {
                 }
             }
         });
-    }, [eventClassResultResponse, sortConfig]);
+    }, [eventClassResultResponse, sortConfig, filterText]);
 
     function isSortedBy(target: SortKey): boolean {
         if (sortConfig.type !== target.type) return false;
@@ -384,6 +399,20 @@ const EventClassResults = () => {
         <>
             <div className='events-container'>
                 {getEventTable()}
+            </div>
+            <p/>
+            <div className='filter-container'>
+                <input
+                    type="text"
+                    value={filterText}
+                    onChange={(e) => setFilterText(e.target.value)}
+                    placeholder="Filter by name or club (comma-separated)..."
+                />
+                {filterText && (
+                    <button type="button" onClick={() => setFilterText('')}>
+                        Clear
+                    </button>
+                )}
             </div>
             <p/>
             <div className='table-container'>

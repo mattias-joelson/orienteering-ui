@@ -219,3 +219,24 @@ th {
     text-decoration: underline;
     color: #0056b3;
 }
+
+/* ==========================================================================
+   Filter Input
+   ========================================================================== */
+.filter-container {
+    margin: 8px 0;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.filter-container input {
+    padding: 4px 8px;
+    width: 300px;
+    border: 1px solid black;
+}
+
+.filter-container button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
