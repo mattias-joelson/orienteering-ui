@@ -1,24 +1,25 @@
 import React, {useEffect, useState} from 'react';
-import {EventClassResponse} from './model/EventClassResponse.tsx';
+import {Event} from './model/Event.tsx';
+import {EventClass, EventClassResponse} from './model/EventClassResponse.tsx';
+import {getEventClasses} from "./services/dataClient.ts";
 
 interface EventClassesProps {
-    eventId: number;
-    onSelectClass: (classId: number) => void;
+    event: Event;
+    onSelectClass: (eventClass: EventClass) => void;
     onBackToEvents: () => void;
 }
 
-const EventClasses = ({eventId, onSelectClass, onBackToEvents}: EventClassesProps) => {
+const EventClasses = ({event, onSelectClass, onBackToEvents}: EventClassesProps) => {
     const [eventClassResponse, setEventClassResponse] = useState<EventClassResponse | null>(null);
 
     useEffect(() => {
         async function fetchClasses() {
-            const res = await fetch(`/v1/event-classes/${eventId}`);
-            const data: EventClassResponse = await res.json();
+            const data = await getEventClasses(event);
             setEventClassResponse(data);
         }
 
         fetchClasses();
-    }, [eventId]);
+    }, [event]);
 
     const sortedEventClasses = [...(eventClassResponse?.eventClasses ?? [])].sort((ec1, ec2) =>
         ec1.name.localeCompare(ec2.name, 'sv')
@@ -42,9 +43,9 @@ const EventClasses = ({eventId, onSelectClass, onBackToEvents}: EventClassesProp
                 </thead>
                 <tbody>
                 <tr>
-                    <td>{eventClassResponse?.event.date}</td>
-                    <td>{eventClassResponse?.event.name}</td>
-                    <td>{eventClassResponse?.event.organizer.join(' / ')}</td>
+                    <td>{eventClassResponse?.event.date ?? event.date}</td>
+                    <td>{eventClassResponse?.event.name ?? event.name}</td>
+                    <td>{(eventClassResponse?.event.organizer ?? event.organizer).join(' / ')}</td>
                 </tr>
                 </tbody>
             </table>
@@ -60,7 +61,7 @@ const EventClasses = ({eventId, onSelectClass, onBackToEvents}: EventClassesProp
                     <tr
                         key={eventClass.classId}
                         className="clickable-row"
-                        onClick={() => onSelectClass(eventClass.classId)}
+                        onClick={() => onSelectClass(eventClass)}
                     >
                         <td>{eventClass.name}</td>
                     </tr>

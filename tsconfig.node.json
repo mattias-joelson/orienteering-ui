@@ -1,5 +1,13 @@
 {
   "compilerOptions": {
-    "allowImportingTsExtensions": true
-  }
+    "target": "ES2022",
+    "lib": [ "ES2023" ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": [ "node" ],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "strict": true
+  },
+  "include": [ "vite.config.ts" ]
 }

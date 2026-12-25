@@ -1,8 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import {Event} from './model/Event.tsx';
+import {getEventClasses, getEvents} from "./services/dataClient.ts";
 
 interface EventsProps {
-    onSelectEvent: (eventId: number) => void;
+    onSelectEvent: (event: Event) => void;
 }
 
 const Events = ({onSelectEvent}: EventsProps) => {
@@ -12,13 +13,12 @@ const Events = ({onSelectEvent}: EventsProps) => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        async function fetchEvents() {
-            const res = await fetch('/v1/events');
-            const data: Event[] = await res.json();
+        async function loadEvents() {
+            const data = await getEvents();
             setEvents(data);
         }
 
-        fetchEvents();
+        loadEvents();
     }, []);
 
     async function handleFetchNewEvent(e: React.FormEvent) {
@@ -29,21 +29,31 @@ const Events = ({onSelectEvent}: EventsProps) => {
             return;
         }
 
+        const existing = events.find((ev) => ev.id === id);
+        if (existing) {
+            onSelectEvent(existing);
+            return;
+        }
+
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`/v1/events/${id}`);
-            if (!res.ok) {
-                setError(`Could not fetch event ${id} (status ${res.status}).`);
+            const newEvent: Event = {
+                id,
+                date: '',
+                name: `Event ${id}`,
+                organizer: [],
+            };
+            const response = await getEventClasses(newEvent);
+            if (response.eventClasses.length === 0) {
+                setError(`No classes found for event ${id}.`);
                 return;
             }
-            const fetchedEvent: Event = await res.json();
-            setEvents((prev) =>
-                prev.some((ev) => ev.id === fetchedEvent.id) ? prev : [...prev, fetchedEvent]
-            );
+            setEvents((prev) => [...prev, response.event]);
             setDatabaseIdInput('');
+            onSelectEvent(response.event);
         } catch {
-            setError('Network error while fetching event.');
+            setError(`Could not fetch event ${id}.`);
         } finally {
             setLoading(false);
         }
@@ -80,7 +90,7 @@ const Events = ({onSelectEvent}: EventsProps) => {
                     <tr
                         key={event.id}
                         className="clickable-row"
-                        onClick={() => onSelectEvent(event.id)}
+                        onClick={() => onSelectEvent(event)}
                     >
                         <td>{event.date}</td>
                         <td>{event.name}</td>

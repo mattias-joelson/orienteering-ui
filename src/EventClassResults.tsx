@@ -1,10 +1,13 @@
 import React, {Fragment, useEffect, useMemo, useState} from 'react'
+import {Event} from "./model/Event.tsx";
+import {EventClass} from "./model/EventClassResponse.tsx";
 import {
     EventClassLeg,
     EventClassParticipantLegResult,
     EventClassParticipantResult,
     EventClassResultResponse
 } from "./model/EventClassResultResponse.tsx";
+import {getEventClassResult} from "./services/dataClient.ts";
 
 type SortKey =
     | { type: 'pos' }
@@ -23,15 +26,15 @@ const STATUS_ORDER: Record<string, number> = {
 };
 
 interface EventClassResultsProps {
-    eventId: number;
-    classId: number;
+    event: Event;
+    eventClass: EventClass;
     onBackToEvents: () => void;
     onBackToClasses: () => void;
 }
 
 const EventClassResults = ({
-                               eventId,
-                               classId,
+                               event,
+                               eventClass,
                                onBackToEvents,
                                onBackToClasses,
                            }: EventClassResultsProps) => {
@@ -41,13 +44,12 @@ const EventClassResults = ({
 
     useEffect(() => {
         async function fetchEventClassResult() {
-            const res = await fetch(`/v1/event-class-results/${eventId}/${classId}`);
-            const data: EventClassResultResponse = await res.json();
+            const data = await getEventClassResult(event, eventClass);
             setEventClassResultResponse(data);
         }
 
         fetchEventClassResult();
-    }, [eventId, classId]);
+    }, [event, eventClass]);
 
     const hasStartTimes = useMemo(() => {
         return eventClassResultResponse?.participantResults.some(

@@ -1,39 +1,41 @@
 import {useState} from 'react';
+import {Event} from './model/Event.tsx';
+import {EventClass} from './model/EventClassResponse.tsx';
 import Events from './Events.tsx';
 import EventClasses from './EventClasses.tsx';
 import EventClassResults from './EventClassResults.tsx';
 
 const App = () => {
-    const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
-    const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
+    const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+    const [selectedClass, setSelectedClass] = useState<EventClass | null>(null);
 
-    if (selectedEventId != null && selectedClassId != null) {
+    if (selectedEvent != null && selectedClass != null) {
         return (
             <EventClassResults
-                eventId={selectedEventId}
-                classId={selectedClassId}
+                event={selectedEvent}
+                eventClass={selectedClass}
                 onBackToEvents={() => {
-                    setSelectedEventId(null);
-                    setSelectedClassId(null);
+                    setSelectedEvent(null);
+                    setSelectedClass(null);
                 }}
-                onBackToClasses={() => setSelectedClassId(null)}
+                onBackToClasses={() => setSelectedClass(null)}
             />
         );
     }
 
-    if (selectedEventId != null) {
+    if (selectedEvent != null) {
         return (
             <EventClasses
-                eventId={selectedEventId}
-                onSelectClass={(classId) => setSelectedClassId(classId)}
-                onBackToEvents={() => setSelectedEventId(null)}
+                event={selectedEvent}
+                onSelectClass={(eventClass) => setSelectedClass(eventClass)}
+                onBackToEvents={() => setSelectedEvent(null)}
             />
         );
     }
 
     return (
         <Events
-            onSelectEvent={(eventId) => setSelectedEventId(eventId)}
+            onSelectEvent={(event) => setSelectedEvent(event)}
         />
     );
 };

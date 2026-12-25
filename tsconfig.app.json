@@ -1,14 +1,23 @@
 {
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": [
+      "vite/client"
+    ],
+    "noEmit": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "lib": [
       "dom",
-      "esnext.temporal"
+      "esnext.temporal",
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
     ]
   },
   "include": [
-    "src",
-    "node_modules/@types/node/web-globals/fetch.d.ts"
+    "src"
   ]
 }
