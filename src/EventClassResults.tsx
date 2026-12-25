@@ -22,20 +22,32 @@ const STATUS_ORDER: Record<string, number> = {
     DNS: 4,
 };
 
-const EventClassResults = () => {
+interface EventClassResultsProps {
+    eventId: number;
+    classId: number;
+    onBackToEvents: () => void;
+    onBackToClasses: () => void;
+}
+
+const EventClassResults = ({
+                               eventId,
+                               classId,
+                               onBackToEvents,
+                               onBackToClasses,
+                           }: EventClassResultsProps) => {
     const [eventClassResultResponse, setEventClassResultResponse] = useState<EventClassResultResponse | null>(null);
     const [sortConfig, setSortConfig] = useState<SortKey>({type: 'pos'});
     const [filterText, setFilterText] = useState<string>('');
 
     useEffect(() => {
         async function fetchEventClassResult() {
-            const res = await fetch('/v1/event-class-results/116786/9');
+            const res = await fetch(`/v1/event-class-results/${eventId}/${classId}`);
             const data: EventClassResultResponse = await res.json();
             setEventClassResultResponse(data);
         }
 
         fetchEventClassResult();
-    }, []);
+    }, [eventId, classId]);
 
     const hasStartTimes = useMemo(() => {
         return eventClassResultResponse?.participantResults.some(
@@ -397,6 +409,15 @@ const EventClassResults = () => {
 
     return (
         <>
+            <div className='nav-bar'>
+                <button type="button" onClick={onBackToEvents}>
+                    &larr; Events
+                </button>
+                <button type="button" onClick={onBackToClasses}>
+                    &larr; Classes
+                </button>
+            </div>
+            <p/>
             <div className='events-container'>
                 {getEventTable()}
             </div>
